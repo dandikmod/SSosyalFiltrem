@@ -1,5 +1,5 @@
 # SosyalFiltrem 🛡️
-
+NOT: SON SÜRÜM İÇİN PLAY PROTECT KAPATILMALIDIR
 Instagram Reels, YouTube Shorts ve TikTok akışına girdiğinde seni geri atan Android uygulaması.
 
 ## Özellikler
