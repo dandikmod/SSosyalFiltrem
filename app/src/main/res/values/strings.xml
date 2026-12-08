@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SosyalFiltrem</string>
+    <string name="accessibility_service_label">SosyalFiltrem — Reels/Shorts/TikTok Engelleyici</string>
+    <string name="accessibility_service_description">Instagram Reels, YouTube Shorts ve TikTok akışını tespit edip sizi geri yönlendirir. Hiçbir kişisel veriye erişmez; yalnızca hangi ekranın açık olduğunu okur.</string>
+    <string name="version_label">v1.7</string>
+</resources>

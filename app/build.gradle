@@ -1,0 +1,80 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+}
+
+android {
+    namespace 'com.dndik.sosyalfiltrem'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.dndik.sosyalfiltrem"
+        minSdk 26
+        targetSdk 34
+        versionCode 8
+        versionName "1.7.0"
+    }
+
+    flavorDimensions "protection"
+    productFlavors {
+        // Silme korumalı sürüm (cihaz yöneticisi + ayar ekranı koruması)
+        full {
+            dimension "protection"
+        }
+        // Silme koruması hiç olmayan sürüm (ayrı paket adı: yan yana kurulabilir)
+        lite {
+            dimension "protection"
+            applicationIdSuffix ".lite"
+            versionNameSuffix "-lite"
+        }
+    }
+
+    signingConfigs {
+        release {
+            // GitHub Actions gizli anahtarlardan doldurur; yoksa debug imzasına düşer
+            def ksPath = System.getenv("KEYSTORE_PATH")
+            if (ksPath != null) {
+                storeFile file(ksPath)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig System.getenv("KEYSTORE_PATH") != null ? signingConfigs.release : signingConfigs.debug
+        }
+        debug {
+            applicationIdSuffix ".debug"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = '17'
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    buildFeatures {
+        viewBinding true
+    }
+}
+
+dependencies {
+    implementation 'androidx.core:core-ktx:1.12.0'
+    implementation 'androidx.appcompat:appcompat:1.6.1'
+    implementation 'com.google.android.material:material:1.11.0'
+    implementation 'androidx.constraintlayout:constraintlayout:2.1.4'
+}

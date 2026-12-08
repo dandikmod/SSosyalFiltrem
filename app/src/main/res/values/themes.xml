@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ana tema -->
+    <style name="Theme.SosyalFiltrem" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/primary</item>
+        <item name="colorPrimaryVariant">@color/primary_dark</item>
+        <item name="colorSecondary">@color/accent</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <!-- Engelleme ekranı: tam koyu -->
+    <style name="Theme.SosyalFiltrem.Overlay" parent="Theme.SosyalFiltrem">
+        <item name="android:windowBackground">@color/overlay_bg</item>
+        <item name="colorPrimary">@color/primary</item>
+        <item name="android:statusBarColor">@color/overlay_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>

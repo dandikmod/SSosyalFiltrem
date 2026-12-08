@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Ana renkler -->
+    <color name="primary">#6750A4</color>
+    <color name="primary_dark">#4B3B82</color>
+    <color name="accent">#9C89CC</color>
+
+    <!-- Arka planlar -->
+    <color name="background">#FAFAFA</color>
+    <color name="card_background">#F0EBF8</color>
+    <color name="divider">#E6E0EC</color>
+
+    <!-- Metinler -->
+    <color name="text_primary">#1C1B1F</color>
+    <color name="text_secondary">#49454F</color>
+
+    <!-- Engelleme ekranı (koyu tema) -->
+    <color name="overlay_bg">#0F0F1E</color>
+    <color name="overlay_text">#FFFFFF</color>
+    <color name="overlay_text_dim">#9E9EBE</color>
+</resources>
