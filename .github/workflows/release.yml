@@ -1,0 +1,87 @@
+name: Release APK
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Proje klasorunu bul
+        id: proj
+        run: |
+          if ls ./*.zip >/dev/null 2>&1; then unzip -q -o ./*.zip; fi
+          if [ -d SosyalFiltrem ]; then
+            echo "dir=SosyalFiltrem" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Android lisanslarini kabul et
+        run: yes | sdkmanager --licenses || true
+
+      - name: Imza anahtarini hazirla
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+          else
+            echo "UYARI: KEYSTORE_BASE64 yok, debug imzasi kullanilacak"
+          fi
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2.1'
+
+      - name: Release APK derle
+        working-directory: ${{ steps.proj.outputs.dir }}
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: APK dosyalarini hazirla
+        id: ver
+        env:
+          DIR: ${{ steps.proj.outputs.dir }}
+        run: |
+          mkdir -p out
+          FULL=$(find "$DIR/app/build/outputs/apk" -path "*full/release/*.apk" | head -n 1)
+          LITE=$(find "$DIR/app/build/outputs/apk" -path "*lite/release/*.apk" | head -n 1)
+          echo "Bulunan APK dosyalari:"
+          find "$DIR/app/build/outputs/apk" -name "*.apk"
+          if [ -z "$FULL" ] || [ -z "$LITE" ]; then
+            echo "HATA: full veya lite release APK bulunamadi"
+            exit 1
+          fi
+          cp "$FULL" out/SosyalFiltrem.apk
+          cp "$LITE" out/SosyalFiltrem-Lite.apk
+          if [ "$GITHUB_REF_TYPE" = "tag" ]; then
+            echo "tag=$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
+          else
+            echo "tag=build-$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.ver.outputs.tag }}
+          name: SosyalFiltrem ${{ steps.ver.outputs.tag }}
+          files: |
+            out/SosyalFiltrem.apk
+            out/SosyalFiltrem-Lite.apk
+            
